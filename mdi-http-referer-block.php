@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Plugin Name:       MDI HTTP Referer Block
+ * Plugin Name:       Smart Traffic Source Filter for WordPress
  * Description:       Hide elements or redirect users when arriving from configured referrer domains. Supports PHP-side and client-side checks and optional notification.
  * Version:           1.0
  * Author:            Medium Interactive
@@ -11,7 +11,7 @@
  * Text Domain:       mdi-http-referer-block
  */
 
-if (! defined('ABSPATH')) {
+if (!defined('ABSPATH')) {
     exit;
 }
 
@@ -22,12 +22,12 @@ if (! defined('ABSPATH')) {
 function mdihtreb_get_default_options()
 {
     return array(
-        'show_notification'  => 0,
-        'enable_js_check'    => 0,
+        'show_notification' => 0,
+        'enable_js_check' => 0,
         'syndicated_domains' => '',
-        'element_selector'   => '',
-        'redirect_url'       => '',
-        'cookie_lifetime'    => 1, // days
+        'element_selector' => '',
+        'redirect_url' => '',
+        'cookie_lifetime' => 1, // days
     );
 }
 
@@ -95,7 +95,7 @@ function mdihtreb_show_syndicated_notice()
     $options = wp_parse_args(get_option('mdihtreb_settings', array()), mdihtreb_get_default_options());
 
     // Show notification — sanitize output and escape.
-    if (! empty($options['show_notification']) && ! empty($_SERVER['HTTP_REFERER'])) {
+    if (!empty($options['show_notification']) && !empty($_SERVER['HTTP_REFERER'])) {
         $referrer = sanitize_text_field(esc_url_raw(wp_unslash($_SERVER['HTTP_REFERER'])));
 
         // Display only host + path, avoid showing query params or credentials
@@ -112,7 +112,7 @@ function mdihtreb_show_syndicated_notice()
 
     // If PHP-side cookie set, output immediate CSS or redirect (safe)
     if (isset($_COOKIE['mdihtreb_syndicated_ref']) && '1' === $_COOKIE['mdihtreb_syndicated_ref']) {
-        if (! empty($options['element_selector'])) {
+        if (!empty($options['element_selector'])) {
 
             // Only allow simple selectors
             $selector = wp_strip_all_tags($options['element_selector']);
@@ -122,10 +122,10 @@ function mdihtreb_show_syndicated_notice()
             wp_add_inline_style('mdihtreb-hide-elements', esc_html($selector) . ' { display:none !important; }');
         }
 
-        if (! empty($options['redirect_url'])) {
+        if (!empty($options['redirect_url'])) {
             $redirect = esc_url_raw($options['redirect_url']);
 
-            if (! empty($redirect)) {
+            if (!empty($redirect)) {
                 wp_register_script('mdihtreb-redirect', false, array(), '1.0', true);
                 wp_enqueue_script('mdihtreb-redirect');
                 wp_add_inline_script('mdihtreb-redirect', 'window.location.href = ' . wp_json_encode(esc_url($redirect)) . ';');
@@ -134,15 +134,15 @@ function mdihtreb_show_syndicated_notice()
     }
 
     // Enqueue client-side script if enabled
-    if (! empty($options['enable_js_check'])) {
+    if (!empty($options['enable_js_check'])) {
         $domains = array_filter(array_map('trim', explode(',', $options['syndicated_domains'])));
         $data = array(
-            'domains'         => array_values($domains),
+            'domains' => array_values($domains),
             'element_selector' => $options['element_selector'],
-            'redirect_url'    => $options['redirect_url'],
+            'redirect_url' => $options['redirect_url'],
             'cookie_lifetime' => max(1, (int) $options['cookie_lifetime']),
-            'cookie_path'     => defined('COOKIEPATH') ? COOKIEPATH : '/',
-            'cookie_name'     => 'mdihtreb_syndicated_ref'
+            'cookie_path' => defined('COOKIEPATH') ? COOKIEPATH : '/',
+            'cookie_name' => 'mdihtreb_syndicated_ref'
         );
 
         // Register and enqueue the script
@@ -219,13 +219,13 @@ function mdihtreb_sanitize_settings($input)
 
     $output = array();
     // capability check
-    if (! current_user_can('manage_options')) {
+    if (!current_user_can('manage_options')) {
         return get_option('mdihtreb_settings', $defaults);
     }
 
     // boolean flags
-    $output['show_notification'] = ! empty($input['show_notification']) ? 1 : 0;
-    $output['enable_js_check']   = ! empty($input['enable_js_check']) ? 1 : 0;
+    $output['show_notification'] = !empty($input['show_notification']) ? 1 : 0;
+    $output['enable_js_check'] = !empty($input['enable_js_check']) ? 1 : 0;
 
     // syndicated domains - keep as comma-separated list of domains/strings
     $domains_raw = isset($input['syndicated_domains']) ? sanitize_text_field(wp_unslash($input['syndicated_domains'])) : '';
@@ -253,12 +253,12 @@ function mdihtreb_sanitize_settings($input)
  */
 function mdihtreb_settings_page()
 {
-    if (! current_user_can('manage_options')) {
+    if (!current_user_can('manage_options')) {
         return;
     }
 
     $options = wp_parse_args(get_option('mdihtreb_settings', array()), mdihtreb_get_default_options());
-?>
+    ?>
     <div class="wrap">
         <h1><?php esc_html_e('HTTP Referer Settings', 'mdi-http-referer-block'); ?></h1>
         <form method="post" action="options.php">
@@ -270,36 +270,47 @@ function mdihtreb_settings_page()
                 <tr>
                     <th><?php esc_html_e('Blocked Referer Domains', 'mdi-http-referer-block'); ?></th>
                     <td>
-                        <input type="text" name="mdihtreb_settings[syndicated_domains]" value="<?php echo esc_attr($options['syndicated_domains']); ?>" class="regular-text" />
-                        <p class="description"><?php esc_html_e('Comma-separated list. Partial domain matches are supported (e.g. example.com, partner.example).', 'mdi-http-referer-block'); ?></p>
+                        <input type="text" name="mdihtreb_settings[syndicated_domains]"
+                            value="<?php echo esc_attr($options['syndicated_domains']); ?>" class="regular-text" />
+                        <p class="description">
+                            <?php esc_html_e('Comma-separated list. Partial domain matches are supported (e.g. example.com, partner.example).', 'mdi-http-referer-block'); ?>
+                        </p>
                     </td>
                 </tr>
                 <tr>
                     <th><?php esc_html_e('Element Selector to Hide', 'mdi-http-referer-block'); ?></th>
                     <td>
-                        <input type="text" name="mdihtreb_settings[element_selector]" value="<?php echo esc_attr($options['element_selector']); ?>" class="regular-text" />
-                        <p class="description"><?php esc_html_e('CSS selector to hide for flagged visitors. Example: ".price, #buy-button"', 'mdi-http-referer-block'); ?></p>
+                        <input type="text" name="mdihtreb_settings[element_selector]"
+                            value="<?php echo esc_attr($options['element_selector']); ?>" class="regular-text" />
+                        <p class="description">
+                            <?php esc_html_e('CSS selector to hide for flagged visitors. Example: ".price, #buy-button"', 'mdi-http-referer-block'); ?>
+                        </p>
                     </td>
                 </tr>
                 <tr>
                     <th><?php esc_html_e('Redirect URL', 'mdi-http-referer-block'); ?></th>
                     <td>
-                        <input type="url" name="mdihtreb_settings[redirect_url]" value="<?php echo esc_attr($options['redirect_url']); ?>" class="regular-text" />
-                        <p class="description"><?php esc_html_e('Optional. When set, flagged visitors will be redirected to this URL.', 'mdi-http-referer-block'); ?></p>
+                        <input type="url" name="mdihtreb_settings[redirect_url]"
+                            value="<?php echo esc_attr($options['redirect_url']); ?>" class="regular-text" />
+                        <p class="description">
+                            <?php esc_html_e('Optional. When set, flagged visitors will be redirected to this URL.', 'mdi-http-referer-block'); ?>
+                        </p>
                     </td>
                 </tr>
                 <tr>
                     <th><?php esc_html_e('Cookie Lifetime (Days)', 'mdi-http-referer-block'); ?></th>
                     <td>
-                        <input type="number" name="mdihtreb_settings[cookie_lifetime]" value="<?php echo esc_attr($options['cookie_lifetime']); ?>" min="1" class="small-text" />
-                        <p class="description"><?php esc_html_e('Number of days the cookie remains valid.', 'mdi-http-referer-block'); ?></p>
+                        <input type="number" name="mdihtreb_settings[cookie_lifetime]"
+                            value="<?php echo esc_attr($options['cookie_lifetime']); ?>" min="1" class="small-text" />
+                        <p class="description">
+                            <?php esc_html_e('Number of days the cookie remains valid.', 'mdi-http-referer-block'); ?></p>
                     </td>
                 </tr>
             </table>
             <?php submit_button(); ?>
         </form>
     </div>
-<?php
+    <?php
 }
 
 /**

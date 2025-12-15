@@ -1,9 +1,9 @@
-=== MDI HTTP Referer Block ===
+=== Smart Traffic Source Filter for WordPress ===
 Contributors: mediuminteractive
 Tags: referer, referrer, redirect, cookie, hide-content
 Requires at least: 5.6
-Tested up to: 6.8
-Stable tag: 1.0
+Tested up to: 6.9
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,3 +53,6 @@ The client-side code treats configured domain strings as patterns and will try t
 
 = 1.0 =
 * Initial public release.
+
+= 1.0.1 =
+* Update assets
