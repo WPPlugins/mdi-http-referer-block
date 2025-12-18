@@ -3,7 +3,7 @@ Contributors: mediuminteractive
 Tags: referer, referrer, redirect, cookie, hide-content
 Requires at least: 5.6
 Tested up to: 6.9
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,7 +11,9 @@ Hide elements or redirect users based on referrer domains. Useful for blocking p
 
 == Description ==
 
-MDI HTTP Referer Block enables WordPress site owners to detect and control user experience based on the origin of traffic. By analyzing the HTTP referrer (both server-side via PHP and client-side via JavaScript when headers are missing), this plugin makes it easy to apply different behavior for visitors arriving from ads, social platforms, or syndicated search networks.
+Tired of spam form submissions from suspicious referral sources? Want to block or redirect traffic from specific ad networks that send low-quality leads? Managing traffic quality shouldn't require a developer. We made it easy!
+
+Smart Traffic Source Filter gives WordPress site owners complete control over user experience based on traffic origin. By analyzing the HTTP referrer (both server-side via PHP and client-side via JavaScript when headers are missing), this plugin makes it easy to detect where visitors come from and apply different behavior—whether you need to filter spam, protect forms, redirect unwanted traffic, or optimize conversions for high-quality sources.
 
 You can define specific referrer domains or patterns, and when a visitor matches those conditions, the plugin can:
 
@@ -55,4 +57,7 @@ The client-side code treats configured domain strings as patterns and will try t
 * Initial public release.
 
 = 1.0.1 =
+* Update assets
+
+= 1.0.2 =
 * Update assets
