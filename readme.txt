@@ -61,3 +61,6 @@ The client-side code treats configured domain strings as patterns and will try t
 
 = 1.0.2 =
 * Update assets
+
+= 1.0.3 =
+* Update assets
