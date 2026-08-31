@@ -2,8 +2,8 @@
 Contributors: mediuminteractive
 Tags: referer, referrer, redirect, cookie, hide-content
 Requires at least: 5.6
-Tested up to: 6.9
-Stable tag: 1.0.2
+Tested up to: 7.1
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -64,3 +64,6 @@ The client-side code treats configured domain strings as patterns and will try t
 
 = 1.0.3 =
 * Update assets
+
+= 1.0.4 =
+* Compatible with WP 7.1

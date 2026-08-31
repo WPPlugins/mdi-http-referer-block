@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Smart Traffic Source Filter for WordPress
  * Description:       Hide elements or redirect users when arriving from configured referrer domains. Supports PHP-side and client-side checks and optional notification.
- * Version:           1.0
+ * Version:           1.0.4
  * Author:            Medium Interactive
  * Author URI:        https://mediuminteractive.com/
  * License:           GPL-2.0+
@@ -117,7 +117,7 @@ function mdihtreb_show_syndicated_notice()
             // Only allow simple selectors
             $selector = wp_strip_all_tags($options['element_selector']);
 
-            wp_register_style('mdihtreb-hide-elements', false, array(), '1.0');
+            wp_register_style('mdihtreb-hide-elements', false, array(), '1.0.4');
             wp_enqueue_style('mdihtreb-hide-elements');
             wp_add_inline_style('mdihtreb-hide-elements', esc_html($selector) . ' { display:none !important; }');
         }
@@ -126,7 +126,7 @@ function mdihtreb_show_syndicated_notice()
             $redirect = esc_url_raw($options['redirect_url']);
 
             if (!empty($redirect)) {
-                wp_register_script('mdihtreb-redirect', false, array(), '1.0', true);
+                wp_register_script('mdihtreb-redirect', false, array(), '1.0.4', true);
                 wp_enqueue_script('mdihtreb-redirect');
                 wp_add_inline_script('mdihtreb-redirect', 'window.location.href = ' . wp_json_encode(esc_url($redirect)) . ';');
             }
@@ -146,7 +146,7 @@ function mdihtreb_show_syndicated_notice()
         );
 
         // Register and enqueue the script
-        wp_register_script('mdihtreb-referrer-tracker', plugins_url('assets/js/mdi-referrer-tracker.js', __FILE__), array(), '1.0', true);
+        wp_register_script('mdihtreb-referrer-tracker', plugins_url('assets/js/mdi-referrer-tracker.js', __FILE__), array(), '1.0.4', true);
         wp_enqueue_script('mdihtreb-referrer-tracker');
         wp_localize_script('mdihtreb-referrer-tracker', 'mdihtrebReferrerData', $data);
     }
