@@ -3,7 +3,7 @@ Contributors: mediuminteractive
 Tags: referer, referrer, redirect, cookie, hide-content
 Requires at least: 5.6
 Tested up to: 7.1
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,7 +30,7 @@ Example use cases:
 * Redirect visitors from affiliate networks to a dedicated landing page.
 * Show a simple banner confirming that the user arrived via a partner campaign.
 
-The plugin sets a tracking cookie (`mdi_syndicated_ref`) to remember the detected source for the configured number of days, ensuring consistent visibility rules on repeat visits.
+The plugin sets a tracking cookie (`mdihtreb_syndicated_ref`) to remember the detected source for the configured number of days, ensuring consistent visibility rules on repeat visits.
 
 MDI HTTP Referer Block helps you tailor on-site experiences dynamically based on real visitor origin — simple, server-side controlled, and privacy-respecting.
 
@@ -53,6 +53,9 @@ The client-side code treats configured domain strings as patterns and will try t
 
 == Changelog ==
 
+= 1.0.6 =
+* Add dashboard guidance, referrer availability warning, and a Support tab.
+
 = 1.0 =
 * Initial public release.
 
@@ -67,3 +70,7 @@ The client-side code treats configured domain strings as patterns and will try t
 
 = 1.0.4 =
 * Compatible with WP 7.1
+
+= 1.0.5 =
+* Fix front-end asset enqueue timing so matching visitors receive the hide rule and optional JavaScript check.
+* Use a consistent tracking cookie name across PHP and JavaScript.

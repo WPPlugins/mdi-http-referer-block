@@ -8,10 +8,10 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 }
 
 // Remove options
-delete_option( 'mdi_settings' );
+delete_option( 'mdihtreb_settings' );
 
 // Clear cookie
 $cookie_path = defined( 'COOKIEPATH' ) ? COOKIEPATH : '/';
 $cookie_domain = defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '';
-setcookie( 'mdi_syndicated_ref', '', time() - 3600, $cookie_path, $cookie_domain );
-setcookie( 'mdi_syndicated_ref', '', time() - 3600, '/' );
+setcookie( 'mdihtreb_syndicated_ref', '', time() - 3600, $cookie_path, $cookie_domain );
+setcookie( 'mdihtreb_syndicated_ref', '', time() - 3600, '/' );

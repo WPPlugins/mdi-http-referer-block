@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Smart Traffic Source Filter for WordPress
  * Description:       Hide elements or redirect users when arriving from configured referrer domains. Supports PHP-side and client-side checks and optional notification.
- * Version:           1.0.4
+ * Version:           1.0.5
  * Author:            Medium Interactive
  * Author URI:        https://mediuminteractive.com/
  * License:           GPL-2.0+
@@ -30,6 +30,71 @@ function mdihtreb_get_default_options()
         'cookie_lifetime' => 1, // days
     );
 }
+
+/**
+ * Return a selector that is safe to append to a CSS rule.
+ */
+function mdihtreb_sanitize_selector($selector)
+{
+    $selector = trim(wp_strip_all_tags($selector));
+
+    // Braces, semicolons, and markup delimiters could break out of the intended rule.
+    if (preg_match('/[{};<>]/', $selector)) {
+        return '';
+    }
+
+    return substr($selector, 0, 255);
+}
+
+/**
+ * Queue front-end assets before WordPress prints styles and scripts.
+ */
+function mdihtreb_enqueue_frontend_assets()
+{
+    if (is_admin()) {
+        return;
+    }
+
+    $options = wp_parse_args(get_option('mdihtreb_settings', array()), mdihtreb_get_default_options());
+
+    if (isset($_COOKIE['mdihtreb_syndicated_ref']) && '1' === $_COOKIE['mdihtreb_syndicated_ref']) {
+        $selector = mdihtreb_sanitize_selector($options['element_selector']);
+
+        if ('' !== $selector) {
+            wp_register_style('mdihtreb-hide-elements', false, array(), '1.0.5');
+            wp_enqueue_style('mdihtreb-hide-elements');
+            wp_add_inline_style('mdihtreb-hide-elements', $selector . ' { display: none !important; }');
+        }
+
+        if (!empty($options['redirect_url'])) {
+            $redirect = esc_url_raw($options['redirect_url']);
+
+            if (!empty($redirect)) {
+                wp_register_script('mdihtreb-redirect', false, array(), '1.0.5', true);
+                wp_enqueue_script('mdihtreb-redirect');
+                wp_add_inline_script('mdihtreb-redirect', 'window.location.href = ' . wp_json_encode($redirect) . ';');
+            }
+        }
+    }
+
+    if (!empty($options['enable_js_check'])) {
+        $domains = array_filter(array_map('trim', explode(',', $options['syndicated_domains'])));
+        $data = array(
+            'domains' => array_values($domains),
+            'element_selector' => mdihtreb_sanitize_selector($options['element_selector']),
+            'redirect_url' => esc_url_raw($options['redirect_url']),
+
+            'cookie_lifetime' => max(1, (int) $options['cookie_lifetime']),
+            'cookie_path' => defined('COOKIEPATH') ? COOKIEPATH : '/',
+            'cookie_name' => 'mdihtreb_syndicated_ref',
+        );
+
+        wp_register_script('mdihtreb-referrer-tracker', plugins_url('assets/js/mdi-referrer-tracker.js', __FILE__), array(), '1.0.5', true);
+        wp_enqueue_script('mdihtreb-referrer-tracker');
+        wp_localize_script('mdihtreb-referrer-tracker', 'mdihtrebReferrerData', $data);
+    }
+}
+add_action('wp_enqueue_scripts', 'mdihtreb_enqueue_frontend_assets');
 
 /**
  * Check referrer and set cookie early (PHP-side)
@@ -84,7 +149,7 @@ function mdihtreb_check_and_set_cookie()
 add_action('init', 'mdihtreb_check_and_set_cookie', 1);
 
 /**
- * Output notice, hide elements, redirect
+ * Output the optional referrer notice.
  */
 function mdihtreb_show_syndicated_notice()
 {
@@ -110,48 +175,9 @@ function mdihtreb_show_syndicated_notice()
         );
     }
 
-    // If PHP-side cookie set, output immediate CSS or redirect (safe)
-    if (isset($_COOKIE['mdihtreb_syndicated_ref']) && '1' === $_COOKIE['mdihtreb_syndicated_ref']) {
-        if (!empty($options['element_selector'])) {
-
-            // Only allow simple selectors
-            $selector = wp_strip_all_tags($options['element_selector']);
-
-            wp_register_style('mdihtreb-hide-elements', false, array(), '1.0.4');
-            wp_enqueue_style('mdihtreb-hide-elements');
-            wp_add_inline_style('mdihtreb-hide-elements', esc_html($selector) . ' { display:none !important; }');
-        }
-
-        if (!empty($options['redirect_url'])) {
-            $redirect = esc_url_raw($options['redirect_url']);
-
-            if (!empty($redirect)) {
-                wp_register_script('mdihtreb-redirect', false, array(), '1.0.4', true);
-                wp_enqueue_script('mdihtreb-redirect');
-                wp_add_inline_script('mdihtreb-redirect', 'window.location.href = ' . wp_json_encode(esc_url($redirect)) . ';');
-            }
-        }
-    }
-
-    // Enqueue client-side script if enabled
-    if (!empty($options['enable_js_check'])) {
-        $domains = array_filter(array_map('trim', explode(',', $options['syndicated_domains'])));
-        $data = array(
-            'domains' => array_values($domains),
-            'element_selector' => $options['element_selector'],
-            'redirect_url' => $options['redirect_url'],
-            'cookie_lifetime' => max(1, (int) $options['cookie_lifetime']),
-            'cookie_path' => defined('COOKIEPATH') ? COOKIEPATH : '/',
-            'cookie_name' => 'mdihtreb_syndicated_ref'
-        );
-
-        // Register and enqueue the script
-        wp_register_script('mdihtreb-referrer-tracker', plugins_url('assets/js/mdi-referrer-tracker.js', __FILE__), array(), '1.0.4', true);
-        wp_enqueue_script('mdihtreb-referrer-tracker');
-        wp_localize_script('mdihtreb-referrer-tracker', 'mdihtrebReferrerData', $data);
-    }
+    // Assets are queued on wp_enqueue_scripts, before WordPress prints them.
 }
-add_action('wp_head', 'mdihtreb_show_syndicated_notice', 20);
+add_action('wp_footer', 'mdihtreb_show_syndicated_notice', 20);
 
 /**
  * Settings registration
@@ -234,7 +260,7 @@ function mdihtreb_sanitize_settings($input)
     $output['syndicated_domains'] = implode(', ', $parts);
 
     // element selector - limit length and sanitize
-    $selector = isset($input['element_selector']) ? wp_strip_all_tags(wp_unslash($input['element_selector'])) : '';
+    $selector = isset($input['element_selector']) ? mdihtreb_sanitize_selector(wp_unslash($input['element_selector'])) : '';
     $output['element_selector'] = substr($selector, 0, 255);
 
     // redirect url - validate
@@ -257,11 +283,65 @@ function mdihtreb_settings_page()
         return;
     }
 
+    $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'settings';
+    if (!in_array($tab, array('settings', 'support'), true)) {
+        $tab = 'settings';
+    }
+
+    $settings_url = add_query_arg(
+        array(
+            'page' => 'mdihtreb-referer-settings',
+            'tab' => 'settings',
+        ),
+        admin_url('options-general.php')
+    );
+    $support_url = add_query_arg(
+        array(
+            'page' => 'mdihtreb-referer-settings',
+            'tab' => 'support',
+        ),
+        admin_url('options-general.php')
+    );
+
+
     $options = wp_parse_args(get_option('mdihtreb_settings', array()), mdihtreb_get_default_options());
     ?>
     <div class="wrap">
         <h1><?php esc_html_e('HTTP Referer Settings', 'mdi-http-referer-block'); ?></h1>
-        <form method="post" action="options.php">
+
+        <nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e('HTTP Referer plugin sections', 'mdi-http-referer-block'); ?>">
+            <a href="<?php echo esc_url($settings_url); ?>" class="nav-tab <?php echo 'settings' === $tab ? 'nav-tab-active' : ''; ?>">
+                <?php esc_html_e('Settings', 'mdi-http-referer-block'); ?>
+            </a>
+            <a href="<?php echo esc_url($support_url); ?>" class="nav-tab <?php echo 'support' === $tab ? 'nav-tab-active' : ''; ?>">
+                <?php esc_html_e('Support', 'mdi-http-referer-block'); ?>
+            </a>
+        </nav>
+
+        <?php if ('support' === $tab) : ?>
+            <div class="card" style="max-width:720px;">
+                <h2><?php esc_html_e('Get Support from Medium Interactive', 'mdi-http-referer-block'); ?></h2>
+                <p><?php esc_html_e('This plugin is built and maintained by', 'mdi-http-referer-block'); ?> <strong><?php esc_html_e('Medium Interactive', 'mdi-http-referer-block'); ?></strong>, <?php esc_html_e('a digital marketing and SEO agency. If you have a question, found a bug, or want a new feature, get in touch through our contact page and a real person will help.', 'mdi-http-referer-block'); ?></p>
+                <p><a href="https://mediuminteractive.com/contact/" target="_blank" rel="noopener noreferrer" class="button button-primary button-hero"><?php esc_html_e('Contact Medium Interactive', 'mdi-http-referer-block'); ?></a></p>
+                <p class="description"><?php esc_html_e('We use this plugin daily across our own client sites, so feedback directly shapes its roadmap.', 'mdi-http-referer-block'); ?></p>
+            </div>
+        <?php else : ?>
+            <div class="notice notice-warning inline">
+                <p><strong><?php esc_html_e('Important:', 'mdi-http-referer-block'); ?></strong> <?php esc_html_e('This plugin can only act on a visitor referrer when the browser or server provides one. Browsers, privacy extensions, redirects, and a site’s Referrer-Policy can intentionally remove the HTTP_REFERER header or browser referrer value. When that happens, the plugin cannot identify the visitor’s source and its hide or redirect rules will not run. This is outside the plugin’s control.', 'mdi-http-referer-block'); ?></p>
+            </div>
+
+            <div class="card" style="max-width:720px;">
+                <h2><?php esc_html_e('How to Use', 'mdi-http-referer-block'); ?></h2>
+                <ol>
+                    <li><?php esc_html_e('Enter one or more source domains in Blocked Referer Domains, separated by commas. For example: example.com, partner.example.', 'mdi-http-referer-block'); ?></li>
+                    <li><?php esc_html_e('Add the CSS selector for the element to hide, such as .price or #buy-button.', 'mdi-http-referer-block'); ?></li>
+                    <li><?php esc_html_e('Optionally enter a Redirect URL instead of, or in addition to, hiding an element.', 'mdi-http-referer-block'); ?></li>
+                    <li><?php esc_html_e('Save Changes, then test by visiting the site from a link on a configured source domain.', 'mdi-http-referer-block'); ?></li>
+                </ol>
+                <p class="description"><?php esc_html_e('Enable the JavaScript Referer Check when you need an additional client-side referrer check. It cannot recover referrer information that the browser has removed.', 'mdi-http-referer-block'); ?></p>
+            </div>
+
+            <form method="post" action="options.php">
             <?php
             settings_fields('mdihtreb_settings_group');
             do_settings_sections('mdihtreb-referer-settings');
@@ -272,6 +352,7 @@ function mdihtreb_settings_page()
                     <td>
                         <input type="text" name="mdihtreb_settings[syndicated_domains]"
                             value="<?php echo esc_attr($options['syndicated_domains']); ?>" class="regular-text" />
+
                         <p class="description">
                             <?php esc_html_e('Comma-separated list. Partial domain matches are supported (e.g. example.com, partner.example).', 'mdi-http-referer-block'); ?>
                         </p>
@@ -309,6 +390,7 @@ function mdihtreb_settings_page()
             </table>
             <?php submit_button(); ?>
         </form>
+        <?php endif; ?>
     </div>
     <?php
 }

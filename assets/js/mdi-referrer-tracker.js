@@ -57,7 +57,7 @@
 
         if (matched) {
             // set cookie
-            cookieSet('mdi_syndicated_ref', '1', mdihtrebReferrerData.cookie_lifetime, mdihtrebReferrerData.cookie_path);
+            cookieSet(mdihtrebReferrerData.cookie_name, '1', mdihtrebReferrerData.cookie_lifetime, mdihtrebReferrerData.cookie_path);
 
             // hide elements
             if (mdihtrebReferrerData.element_selector) {
