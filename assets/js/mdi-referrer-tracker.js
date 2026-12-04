@@ -72,10 +72,19 @@
                 }
             }
 
-            // redirect if needed (do after slight delay to allow any DOM changes)
+            // Redirect only when the configured destination is not the current page.
             if (mdihtrebReferrerData.redirect_url) {
                 setTimeout(function () {
-                    window.location.href = mdihtrebReferrerData.redirect_url;
+                    var target = mdihtrebReferrerData.redirect_url;
+                    try {
+                        if (new URL(target, window.location.href).href !== window.location.href) {
+                            window.location.href = target;
+                        }
+                    } catch (e) {
+                        if (window.location.href !== target) {
+                            window.location.href = target;
+                        }
+                    }
                 }, 10);
             }
         }

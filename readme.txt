@@ -3,7 +3,7 @@ Contributors: mediuminteractive
 Tags: referer, referrer, redirect, cookie, hide-content
 Requires at least: 5.6
 Tested up to: 7.1
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,7 +41,7 @@ https://mediuminteractive.com/how-to-block-syndicated-search-traffic-from-perfor
 
 1. Upload the `mdi-http-referer` folder to the `/wp-content/plugins/` directory.
 2. Activate the plugin through the 'Plugins' screen in WordPress.
-3. Configure settings at: Settings <span aria-hidden="true" class="wp-exclude-emoji">→</span> HTTP Referer.
+3. Configure settings at: Settings <span aria-hidden="true" class="wp-exclude-emoji">→</span> Smart Traffic Source Filter.
 
 == Frequently Asked Questions ==
 
@@ -52,9 +52,6 @@ No. The plugin only outputs host and path in the notification to avoid leaking q
 The client-side code treats configured domain strings as patterns and will try to use them as regex. Keep patterns simple (example: `example\.com` or `partner.example`).
 
 == Changelog ==
-
-= 1.0.6 =
-* Add dashboard guidance, referrer availability warning, and a Support tab.
 
 = 1.0 =
 * Initial public release.
@@ -74,3 +71,6 @@ The client-side code treats configured domain strings as patterns and will try t
 = 1.0.5 =
 * Fix front-end asset enqueue timing so matching visitors receive the hide rule and optional JavaScript check.
 * Use a consistent tracking cookie name across PHP and JavaScript.
+
+= 1.0.6 =
+* Add dashboard guidance, referrer availability warning, and a Support tab.
